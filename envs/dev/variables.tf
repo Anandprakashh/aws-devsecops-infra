@@ -1,29 +1,34 @@
-variable "vpc_cidr" {
-  description = "CIDR for dev VPC"
-  type        = string
-  default     = "10.0.0.0/16"
+variable "project" {
+  type    = string
+  default = "aws-devsecops"
 }
 
-variable "azs" {
-  description = "AZs for dev environment"
-  type        = list(string)
-  default     = ["eu-west-1a", "eu-west-1b"]
-}
-
-variable "public_subnet_cidrs" {
-  description = "Public subnet CIDRs"
-  type        = list(string)
-  default     = ["10.0.1.0/24", "10.0.2.0/24"]
-}
-
-variable "private_subnet_cidrs" {
-  description = "Private subnet CIDRs"
-  type        = list(string)
-  default     = ["10.0.101.0/24", "10.0.102.0/24"]
+variable "environment" {
+  type    = string
+  default = "dev"
 }
 
 variable "aws_region" {
-  description = "AWS region"
-  type        = string
-  default     = "eu-west-1"
+  type    = string
+  default = "eu-west-2"
+}
+
+variable "vpc_cidr" {
+  type    = string
+  default = "10.0.0.0/16"
+}
+
+variable "public_subnet_cidrs" {
+  type    = map(string)
+  default = {}
+}
+
+variable "private_subnet_cidrs" {
+  type    = map(string)
+  default = {}
+}
+
+variable "enable_nat_gateway" {
+  type    = bool
+  default = false
 }
