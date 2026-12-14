@@ -4,28 +4,95 @@ Reusable Terraform modules and environment composition for AWS: VPC/networking t
 EKS next. Plan-only CI, linting, and a Floci-first local workflow — £0 until M2.
 
 ## Layout
+
+```
 modules/network   # VPC + public/private subnets + routing (inputs validated, outputs mapped by AZ)
 modules/eks       # skeleton — full implementation in M4 (see roadmap)
 envs/dev|prod     # thin roots; all config via tfvars; backend stub ready for M2
+```
 
 ## Quickstart (Floci, no AWS account needed)
+
+```bash
 floci start
 eval "$(make floci-env)"
 make init ENV=dev
 make plan ENV=dev
+```
 
 ## Quickstart (real AWS, from M2)
+
+```bash
 aws configure   # or SSO
 make init ENV=prod && make plan ENV=prod
+```
 
-## Design decisions & trade-offs
-- Subnets as map(AZ -> CIDR): caller controls placement explicitly; module never guesses AZs.
-- Single NAT gateway (cost-bounded); per-AZ RTs deliberately deferred — documented, not forgotten.
-- Plan-only CI, no credentials in M1; OIDC in M2+.
-- Lock files committed; state local in M1, S3+DynamoDB in M2.
+## Troubleshooting: Fedora + Podman
 
-## Roadmap (honest status)
-- [x] M1: Floci skeleton + lint + plan CI
-- [ ] M2: remote state (S3 versioned + encrypted, DynamoDB lock)
-- [ ] M3: security layer (checkov hard gate, IAM least-privilege, SOPS)
-- [ ] M4: EKS module + documented upgrade path
+This repo assumes an AWS-shaped local toolchain. On Fedora the defaults differ
+from Ubuntu/WSL in four ways. All fixes below were verified on Fedora 43 with
+rootless Podman.
+
+### 1. Use the Podman shim, not real Docker
+
+Fedora ships Podman as the default, rootless, daemonless container engine.
+Installing `docker-ce` on top is redundant and fights the OS. The shim is all
+Floci needs:
+
+```bash
+sudo dnf install podman-docker
+```
+
+### 2. Enable the rootless Podman socket
+
+Floci talks to a Docker-style API. On Fedora that socket exists but is disabled
+by default:
+
+```bash
+systemctl --user enable --now podman.socket
+ls -l /run/user/$(id -u)/podman/podman.sock   # verify it exists
+```
+
+### 3. Short-name resolution fails in non-interactive shells
+
+Fedora's default `registries.conf` lists both `docker.io` and `quay.io` as
+unqualified-search registries. When Podman has to choose between them in a
+script or CI job (no TTY), it fails with:
+
+```
+Error: short-name resolution enforced but cannot prompt without a TTY
+```
+
+Fix: pin a single search registry for the user:
+
+```bash
+mkdir -p ~/.config/containers
+cat > ~/.config/containers/registries.conf <<'EOF'
+unqualified-search-registries = ["docker.io"]
+EOF
+```
+
+### 4. Point Floci at the Podman socket
+
+Floci's default Docker host is `/var/run/docker.sock`, which doesn't exist for
+a rootless user:
+
+```bash
+export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock
+```
+
+Persist it in `~/.bashrc` (or `~/.config/floci/application.yml` with
+`floci.docker.docker-host`) so every new shell picks it up.
+
+### Verifying the fix
+
+```bash
+floci start
+floci doctor
+```
+
+`floci doctor` should report all checks green. The one warning you may see —
+`Docker 5.8.11 is below the recommended minimum (20.10)` — is a false positive:
+doctor is reading Podman's version string as if it were Docker's. Safe to ignore.
+
+### AWS CLI against Floci
