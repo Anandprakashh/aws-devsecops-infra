@@ -96,3 +96,28 @@ floci doctor
 doctor is reading Podman's version string as if it were Docker's. Safe to ignore.
 
 ### AWS CLI against Floci
+
+Floci uses dummy credentials. Create a named profile so you don't pollute your
+default AWS config:
+
+```bash
+aws configure --profile floci
+# Access Key: test, Secret Key: test, region: eu-west-2
+```
+
+Then always pass `--profile floci --endpoint-url=http://localhost:4566` (or
+export `AWS_PROFILE=floci` and `AWS_ENDPOINT_URL=http://localhost:4566`).
+
+## Design decisions & trade-offs
+
+- Subnets as map(AZ -> CIDR): caller controls placement explicitly; module never guesses AZs.
+- Single NAT gateway (cost-bounded); per-AZ RTs deliberately deferred — documented, not forgotten.
+- Plan-only CI, no credentials in M1; OIDC in M2+.
+- Lock files committed; state local in M1, S3+DynamoDB in M2.
+
+## Roadmap (honest status)
+
+- [x] M1: Floci skeleton + lint + plan CI
+- [ ] M2: remote state (S3 versioned + encrypted, DynamoDB lock)
+- [ ] M3: security layer (checkov hard gate, IAM least-privilege, SOPS)
+- [ ] M4: EKS module + documented upgrade path
