@@ -1,40 +1,44 @@
-variable "name" {
-  description = "Prefix for EKS resources"
-  type        = string
-}
-
-variable "vpc_id" {
-  description = "VPC ID where EKS will be deployed"
-  type        = string
-}
-
-variable "private_subnet_ids" {
-  description = "Private subnet IDs for EKS nodes"
-  type        = list(string)
-}
-
-variable "public_subnet_ids" {
-  description = "Public subnet IDs for EKS load balancers"
-  type        = list(string)
-}
-
-variable "cluster_version" {
-  description = "Kubernetes version for EKS cluster"
-  type        = string
-  default     = "1.35"
-}
+# M1 skeleton — the real module lands in M4 (see README roadmap).
+# Inputs are frozen here so envs/ and CI wiring exist from day one.
 
 variable "cluster_name" {
-  description = "Name of the EKS cluster"
+  description = "Name of the EKS cluster."
   type        = string
+  validation {
+    condition     = length(trimspace(var.cluster_name)) > 0
+    error_message = "cluster_name must not be empty."
+  }
 }
 
-variable "eks_cluster_sg_name" {
-  description = "Name for EKS cluster security group"
+variable "kubernetes_version" {
+  description = "Desired Kubernetes control plane version."
   type        = string
+  default     = "1.31"
 }
 
-variable "aws_region" {
-  description = "AWS region"
-  type        = string
+variable "subnet_ids" {
+  description = "Subnets for the EKS data plane (private subnets recommended)."
+  type        = list(string)
+  default     = []
+}
+
+variable "node_group_instance_types" {
+  description = "EC2 instance types for the managed node group."
+  type        = list(string)
+  default     = ["t3.medium"]
+}
+
+variable "node_group_min_size" {
+  type    = number
+  default = 2
+}
+
+variable "node_group_max_size" {
+  type    = number
+  default = 4
+}
+
+variable "node_group_desired_size" {
+  type    = number
+  default = 2
 }
