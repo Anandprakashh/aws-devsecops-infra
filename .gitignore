@@ -1,13 +1,22 @@
-# Terraform
-.terraform/
-.terraform.lock.hcl
-terraform.tfstate
-terraform.tfstate.backup
+# State & secrets — never commit
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
 crash.log
+crash.*.log
+*.auto.tfvars
 
-# IDE/editor
-.vscode/
-.idea/
-*.swp
-*.swo
-.DS_Store
+# Override files (local-only)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Tooling
+.terraform/
+.terraformrc
+terraform.rc
+.floci/
+venv/
+.env
