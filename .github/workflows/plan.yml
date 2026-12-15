@@ -28,14 +28,14 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
       - name: terraform fmt
         run: terraform fmt -check -recursive -diff
-      - uses: terraform-linters/setup-tflint@v4
+      - uses: terraform-linters/setup-tflint@v6
         with:
           tflint_version: latest
       - name: tflint
@@ -50,8 +50,8 @@ jobs:
       matrix:
         env: [dev] # add prod here in M2/M4 once it plans cleanly
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
@@ -64,7 +64,7 @@ jobs:
       - name: plan
         working-directory: envs/${{ matrix.env }}
         run: terraform plan -no-color -input=false -out=tfplan
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tfplan-${{ matrix.env }}
           path: envs/${{ matrix.env }}/tfplan
