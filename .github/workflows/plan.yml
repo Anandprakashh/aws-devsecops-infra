@@ -63,7 +63,7 @@ jobs:
         run: terraform validate -no-color
       - name: plan
         working-directory: envs/${{ matrix.env }}
-        run: terraform plan -no-color -input=false -out=tfplan
+        run: terraform plan -no-color -input=false -out=tfplan -var ci=true
       - uses: actions/upload-artifact@v7
         with:
           name: tfplan-${{ matrix.env }}
