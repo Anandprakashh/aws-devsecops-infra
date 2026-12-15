@@ -114,6 +114,8 @@ export `AWS_PROFILE=floci` and `AWS_ENDPOINT_URL=http://localhost:4566`).
 - Single NAT gateway (cost-bounded); per-AZ RTs deliberately deferred — documented, not forgotten.
 - Plan-only CI, no credentials in M1; OIDC in M2+.
 - Lock files committed; state local in M1, S3+DynamoDB in M2.
+- CI pins Terraform version (`TF_VERSION` in the workflow) so plan output is
+  reproducible; keep local `terraform` on the same minor or note the delta.
 
 ## Roadmap (honest status)
 
