@@ -19,6 +19,10 @@ eval "$(make floci-env)"
 make init ENV=dev
 make plan ENV=dev
 ```
+> **Note:** The AWS provider requires *some* credential shape to exist before
+> it will skip validation, even in CI mode (`-var ci=true`). The dummy creds
+> above satisfy this. If you see "No valid credential sources found", your
+> env vars were lost (new shell, reboot, etc.) — re-run `eval "$(make floci-env)"`.
 
 ## Quickstart (real AWS, from M2)
 
@@ -116,6 +120,11 @@ export `AWS_PROFILE=floci` and `AWS_ENDPOINT_URL=http://localhost:4566`).
 - Lock files committed; state local in M1, S3+DynamoDB in M2.
 - CI pins Terraform version (`TF_VERSION` in the workflow) so plan output is
   reproducible; keep local `terraform` on the same minor or note the delta.
+- CI runs `terraform plan` with `-var ci=true`, which sets
+  `skip_credentials_validation`/`skip_requesting_account_id`/`skip_metadata_api_check`
+  on the provider. This makes plan truly credential-free (no STS call), matching
+  the "no credentials in M1" claim. Local dev uses real Floci creds and leaves
+  validation on.
 
 ## Roadmap (honest status)
 
